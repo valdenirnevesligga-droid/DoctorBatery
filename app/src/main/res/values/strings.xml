@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bateria Doctor</string>
+    <string name="canal_monitor">Monitoramento da bateria</string>
+    <string name="canal_alertas">Alertas da bateria</string>
+</resources>
