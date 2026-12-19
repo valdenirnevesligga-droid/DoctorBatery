@@ -100,7 +100,7 @@ class BatteryReader(private val context: Context) {
 
         // ---- Saúde: valor direto do Android 14+ se existir, senão estimativa por capacidade ----
         val directHealth = if (Build.VERSION.SDK_INT >= 34) {
-            safeInt { bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATE_OF_HEALTH) }
+            safeInt { bm.getIntProperty(10 /* BATTERY_PROPERTY_STATE_OF_HEALTH (API 34), valor literal para compilar em qualquer SDK */) }
                 ?.takeIf { it in 1..100 }
         } else {
             null
