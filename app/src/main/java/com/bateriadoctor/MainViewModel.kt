@@ -68,7 +68,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val selectedSamples: StateFlow<List<SampleEntity>> = selectedId.flatMapLatest { id ->
-        if (id == null) flowOf(emptyList()) else dao.samples(id)
+        if (id == null) flowOf(emptyList<SampleEntity>()) else dao.samples(id)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun toggleSelected(id: Long) {
