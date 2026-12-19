@@ -41,7 +41,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      * Leituras ao vivo. É um Flow "frio": só roda enquanto a tela está visível
      * (a interface coleta com ciclo de vida), então não gasta bateria com o app fechado.
      */
-    val live: Flow<Snapshot> = flow {
+    val live: Flow<Snapshot?> = flow<Snapshot?> {
         while (true) {
             emit(reader.read())
             delay(Config.UI_INTERVAL_MS)
