@@ -87,7 +87,7 @@ fun AppRoot(
     onStopService: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(0) }
-    val snap = vm.live.collectAsStateWithLifecycle<Snapshot, Snapshot?>(null).value
+    val snap = vm.live.collectAsStateWithLifecycle(initialValue = null).value
     val history = remember { mutableStateListOf<Float>() }
 
     // Mantém os últimos ~2 minutos de potência para o gráfico do painel.
