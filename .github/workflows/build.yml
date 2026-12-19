@@ -1,0 +1,69 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']           # criar uma tag como v1.0 também gera uma Release com o APK
+  workflow_dispatch:      # permite rodar manualmente pelo botão "Run workflow"
+
+permissions:
+  contents: write          # necessário só para criar a Release quando houver uma tag
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar o JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Instala o Gradle direto: você não precisa do gradle-wrapper.jar no repositório.
+      - name: Instalar o Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+
+      - name: Rodar os testes unitários
+        run: gradle :app:testDebugUnitTest --no-daemon
+
+      # Se você criou Secrets com a SUA keystore (veja o passo a passo), ela é usada.
+      # Se não, o build usa a keystore que já está no repositório (app/bateriadoctor.jks).
+      - name: Preparar keystore própria (opcional)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/custom.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/custom.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=${{ secrets.KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=${{ secrets.KEY_ALIAS }}" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${{ secrets.KEY_PASSWORD }}" >> "$GITHUB_ENV"
+            echo "Usando a keystore dos Secrets."
+          else
+            echo "Sem Secrets: usando a keystore do repositório."
+          fi
+
+      - name: Compilar o APK assinado
+        run: gradle :app:assembleRelease --no-daemon
+
+      - name: Renomear o APK
+        run: cp app/build/outputs/apk/release/app-release.apk BateriaDoctor.apk
+
+      - name: Publicar o APK para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: BateriaDoctor-apk
+          path: BateriaDoctor.apk
+          if-no-files-found: error
+
+      # Opcional: ao criar uma tag (ex.: v1.0), anexa o APK numa Release.
+      - name: Criar Release com o APK
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: BateriaDoctor.apk
